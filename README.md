@@ -10,6 +10,18 @@ If you are reviewing this, start with [PROTOCOL.md](PROTOCOL.md). It covers both
 - **Fully standard account: at most 22.26M.** The [ground ratchet](#the-ground-ratchet-fully-standard) uses only NIST SP 800-208 LMS parameter sets (SHAKE256/192), and its signatures are plain RFC 8554 signatures that the independent pyhsslms library verifies. Every signature the account accepts validates for at most 22,255,486 L2 gas, 7.4% below that contest record.
 - **A deployable wallet.** [`pq-accounts`](pq-accounts) has the ratchet as a SNIP-6 account (`ratchet-blake2s`), with a stateful signer, the SLH-DSA backup key for restores, and an MCP server locked to it. On a local devnet an AI agent with only those tools deployed it, paid, rotated with the backup key and paid again.
 
+<!-- argent-benchmark:start -->
+
+## Signed transfers through Argent
+
+![Argent signature profiles ranked by validation gas, with raw steps, signature felts, SNOS transaction steps and whole-block proof times](results/argent-transfers.png)
+
+2026-12-11 UTC · Isolated Madara run. The figure covers 49 distinct account profiles and separates admitted transfers from rejected signatures. The ratchet campaign generated and verified nine whole-block STWO proofs. [Per-campaign measurements](results/argent-transfers.md) · [Coverage and scope](benchmarks/argent-ratchets/COVERAGE.md) · [Benchmark methods](benchmarks/README.md)
+
+The [archived comparison](https://github.com/Mohiiit/cairo-signature-benchmarks/blob/c543485c7e306f4b9b253996bd6c210a546e25c9/results/dec08-accepted.png) includes Falcon-512 SHAKE, cached ML-DSA-44, leanXMSS, leanSPHINCS and LMS variants. The [full measurement index](https://github.com/Mohiiit/cairo-signature-benchmarks/blob/c543485c7e306f4b9b253996bd6c210a546e25c9/results/samples.csv) includes both admitted and rejected configurations.
+
+<!-- argent-benchmark:end -->
+
 ## Results
 
 All figures are L2 gas inside an account's `__validate__`, from `scripts/run_bench.py` and pinned in `efficiency_baseline.json`. The validation cap is 100,000,000 L2 gas. Felts are what the account receives on chain; bytes are each scheme's own wire encoding.
@@ -89,7 +101,7 @@ Credits: OpenZeppelin for the upstream repository and harness (MIT), RFC 8554, R
 
 # PQ verifiers for Starknet accounts
 
-[![CI](https://img.shields.io/github/actions/workflow/status/OpenZeppelin/cairo-pq-verifiers/efficiency.yml?branch=main&label=CI)](https://github.com/OpenZeppelin/cairo-pq-verifiers/actions/workflows/efficiency.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/SamrendraS/starknet-hash-accounts/efficiency.yml?branch=hash-accounts&label=CI)](https://github.com/SamrendraS/starknet-hash-accounts/actions/workflows/efficiency.yml)
 
 _Comparing candidate post-quantum signature verifiers for a Starknet account by their
 verification cost._
@@ -239,6 +251,10 @@ deploys, and transacts in one command; an MCP server exposing the same operation
 clients; and a local wallet daemon that plugs the accounts into browser dapps (they appear
 in Voyager's connect-wallet dialog and sign contract calls with Falcon). The walkthrough
 is [`pq-accounts/USAGE.md`](pq-accounts/USAGE.md), including deploying to Sepolia.
+
+## Companion benchmarks
+
+[Reproduction and measurements](benchmarks/README.md) for the Ratchet and LMS accounts, ArgentAccount validation, and Avail’s experimental leanVM GRANDPA and BABE guests. The comparison includes the two account meters, consensus proof sizes and per-case prove/verify timings.
 
 ## Report
 
